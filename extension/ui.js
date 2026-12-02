@@ -76,11 +76,12 @@ async function viewer(name, was) {
     const er = $('#exprow'); er.hidden = !['pdf', 'office', 'doc', 'slides'].includes(s.kind); if (document.activeElement !== $('#exp') && $('#exp').dataset.f !== '1') $('#exp').value = s.expected || s.total || ''; $('#exp').placeholder = s.total ? 'المكتشف: ' + s.total + ' (اكتب عشان تتأكد)' : 'اكتب العدد';
     out.innerHTML = `<div class="name">${s.name || name}</div><div class="small">${info}</div>${was || ''}${box(cls, txt)}
     <div class="row"><button id="dl" style="flex:1" ${can ? '' : 'disabled'}>تحميل</button><button class="g" id="rf">إعادة سحب</button></div>
-    ${['pdf', 'office', 'doc', 'slides', 'sheet'].includes(s.kind) ? '<button class="g" id="sc" style="width:100%">سحب الصفحات تلقائي (نزول لآخر الملف)</button>' : ''}<div class="small" id="msg"></div>`;
+    ${['pdf', 'office', 'doc', 'slides', 'sheet'].includes(s.kind) ? '<button class="g" id="sc" style="width:100%">سحب الصفحات تلقائي (نزول لآخر الملف)</button>' : ''}<button class="g" id="hq" style="width:100%">دور على جودة أعلى</button><div class="small" id="msg"></div>`;
     $('#dl').onclick = async () => { $('#msg').textContent = 'بجهّز الملف...'; const r = await ask({ type: 'build', subject: await getSubject() }); $('#msg').textContent = r ? (r.ok ? (r.manual ? 'الملف جاهز: اضغط زرار "حفظ الملف" الأخضر اللي ظهر فوق الصفحة' + (r.complete === false ? ' (ناقص: ' + (r.pages || '') + (r.total ? ' من ' + r.total : '') + ')' : '') : (r.complete === false ? 'اتحمل بس ناقص: ' + (r.pages || '') + (r.total ? ' من ' + r.total : '') : 'اتحمل ✓ ' + (r.note || ''))) : r.note) : 'فشل: اعمل ريفريش للصفحة وجرب تاني'; if (r && r.ok && r.manual) parent.postMessage({ driveExt: 'min' }, '*'); };
     $('#expok').onclick = async () => { $('#exp').dataset.f = ''; const n = +$('#exp').value || 0; const r = await ask({ type: 'setExpected', n }); draw(r); if (r && n && r.canFetch && !r.complete) draw(await ask({ type: 'fetchAll' })); };
     $('#exp').onfocus = () => { $('#exp').dataset.f = '1'; }; $('#exp').oninput = () => { $('#exp').dataset.f = '1'; };
     $('#rf').onclick = async () => { out.querySelector('#msg').textContent = 'بسحب من الأول...'; draw(await ask({ type: 'refetch' })); };
+    if ($('#hq')) $('#hq').onclick = async () => { $('#msg').textContent = 'بدور على جودة أعلى...'; const r = await ask({ type: 'probeHigher' }); const n = r && r.probe && r.probe.note; draw(r); const m = out.querySelector('#msg'); if (m && n) m.textContent = n; };
     if ($('#sc')) $('#sc').onclick = async () => { $('#msg').textContent = 'بسحب الصفحات...'; draw(await ask({ type: s.canFetch ? 'fetchAll' : 'scrollAll' })); };
   };
   let st = await ask({ type: 'status' }); draw(st);

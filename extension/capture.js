@@ -137,12 +137,12 @@
   setInterval(scan, 800);
   window.addEventListener('scroll', scan, true);
 
-  let fetching = null;
+  let fetching = null, maxW = 3200, force = false, probeNote = '';
   async function fetchAll() {
     findTotal(); const t = template();
     if (!t || !want()) return { ok: false, note: !t ? 'مفيش لينك صور للصفحات لسه' : 'عدد الصفحات غير معروف' };
     const T = want(); fetching = { done: 0, total: T };
-    const sizes = [3200, 2400, 1600, 800];
+    const sizes = [maxW, 3200, 2400, 1600, 800].filter((v, i, a) => v <= maxW && a.indexOf(v) === i);
     let bad = [];
     async function one(p) {
       for (const w of sizes) {
@@ -163,7 +163,7 @@
     }
     // pull every missing page; if some failed or are still missing, pull just those again (up to 3 rounds)
     for (let round = 0; round < 3; round++) {
-      const todo = []; for (let p = 1; p <= T; p++) { const o = pages.get('p' + String(p).padStart(4, '0')); if (!o || (round === 0 && o.w < 3000)) todo.push(p); }
+      const todo = []; for (let p = 1; p <= T; p++) { const o = pages.get('p' + String(p).padStart(4, '0')); if (!o || (round === 0 && (force || o.w < 3000))) todo.push(p); }
       if (!todo.length) break;
       bad = []; let k = 0; fetching = { done: 0, total: todo.length, round: round + 1 };
       await Promise.all([0, 1, 2].map(async () => { while (k < todo.length) { const p = todo[k++]; await one(p); fetching.done++; } }));
@@ -172,6 +172,25 @@
     }
     fetching = null; const L = layout();
     return { ok: true, got: L.count, total: T, missing: L.missing, failed: bad };
+  }
+  // look for higher quality: ask the viewer for page 1 at growing widths, keep the biggest one it answers
+  async function probeHigher() {
+    const t = template(); if (!t) return { ok: false, note: 'مفيش لينك صور للصفحات لسه' };
+    const ladder = [3200, 3600, 4000, 4800, 6000, 8000]; let best = 0, bestPx = 0; const tried = [];
+    for (const w of ladder) {
+      try {
+        const u = t.replace(/([?&])page=\d+/, '$1page=0').replace(/([?&])w=\d+/, '$1w=' + w).replace(/&webp=\w+/g, '');
+        const r = await fetch(u, { credentials: 'include' }); tried.push(w + ':' + r.status);
+        if (!r.ok) break; const blob = await r.blob(); if (!/^image\//.test(blob.type)) break;
+        const bmp = await createImageBitmap(blob); const px = Math.max(bmp.width, bmp.height); bmp.close && bmp.close();
+        if (px <= bestPx) break; best = w; bestPx = px;
+      } catch (e) { break; }
+    }
+    document.documentElement.dataset.dxprobe = tried.join(',');
+    if (!best) { probeNote = 'مقدرتش أجرب'; return { ok: false, note: probeNote }; }
+    if (best > 3200) { maxW = best; force = true; await fetchAll(); force = false; probeNote = 'اتسحب بأعلى جودة متاحة: ' + bestPx + ' بكسل'; }
+    else probeNote = 'أعلى جودة متاحة للملف ده هي ' + bestPx + ' بكسل، وده اللي بتسحبه الإضافة بالفعل';
+    return { ok: true, best, px: bestPx, note: probeNote };
   }
   async function scanWait() { while (busy) await new Promise((r) => setTimeout(r, 100)); await scan(); }
   async function autoScroll(onStep) {
@@ -278,6 +297,7 @@
   browser.runtime.onMessage.addListener((m, s, send) => {
     if (m.type === 'status') { send(status()); return; }
     if (m.type === 'setExpected') { setExpected(m.n).then(send); return true; }
+    if (m.type === 'probeHigher') { probeHigher().then((r) => { const st = status(); st.probe = r; send(st); }); return true; }
     if (m.type === 'fetchAll') { fetchAll().then(() => send(status())); return true; }
     if (m.type === 'scrollAll') { autoScroll().then(() => send(status())); return true; }
     if (m.type === 'refetch') { pages.clear(); seenSrc.clear(); total = 0; autoScroll().then(() => send(status())); return true; }

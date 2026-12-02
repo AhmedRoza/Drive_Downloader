@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AhmedRoza/Drive_Downloader/releases/latest"><img alt="Release" src="https://img.shields.io/badge/release-2027.1.0-4a9a8e?style=for-the-badge"></a>
+  <a href="https://github.com/AhmedRoza/Drive_Downloader/releases/latest"><img alt="Release" src="https://img.shields.io/badge/release-2027.2.0-4a9a8e?style=for-the-badge"></a>
   <img alt="Chromium" src="https://img.shields.io/badge/Chromium-browsers-4c8bf5?style=for-the-badge&logo=googlechrome&logoColor=white">
   <img alt="Manifest V3" src="https://img.shields.io/badge/Manifest-V3-4c8bf5?style=for-the-badge">
   <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge"></a>
@@ -32,6 +32,7 @@ A browser extension that saves Google Drive files you can only view. It reads th
 | --- | --- |
 | Full-size pages | Requests every page at 3200 px, the largest size the Drive viewer serves, and keeps the page images lossless. |
 | Page count check | Shows the page count it detected and lets you type your own. The result is marked complete only when the pulled pages match. |
+| Look for higher quality | A panel button asks the viewer for page 1 at 3200, 3600, 4000, 4800, 6000 and 8000 px, then pulls the file again at the largest size it answers. If 3200 is the limit, it says so. |
 | Automatic re-pull | Pages that are missing or came back too small are fetched again, up to three rounds. |
 | One PDF | Builds a PDF from the page images. PNG data goes into the file unchanged, so the file stays sharp. |
 | Subjects | Saves into `Drive/<subject>/` in your downloads folder. Add a subject inline. |
@@ -62,7 +63,7 @@ The panel on a Drive PDF viewer after a full pull: file name, pages pulled, qual
 
 | Step | Do this |
 | --- | --- |
-| 1 | Download `drive-downloader-chromium-2027.1.0.zip` from the [latest release](https://github.com/AhmedRoza/Drive_Downloader/releases/latest) and extract it. |
+| 1 | Download `drive-downloader-chromium-2027.2.0.zip` from the [latest release](https://github.com/AhmedRoza/Drive_Downloader/releases/latest) and extract it. |
 | 2 | Open the extensions page of your browser, for example `chrome://extensions`. |
 | 3 | Turn on Developer mode. |
 | 4 | Choose **Load unpacked** and select the extracted folder. |
@@ -82,7 +83,7 @@ Works in Chrome, Edge, Brave, Vivaldi and other Chromium browsers that load unpa
 | Limit | Detail |
 | --- | --- |
 | Image PDF | The PDF is made of page images. Text is not selectable. |
-| Size | Drive serves at most 3200 px wide, so that is the ceiling. |
+| Size | Drive serves at most 3200 px wide for the files tested, so that is the usual ceiling. The higher quality button checks each file. |
 | Files without a viewer | Files Drive cannot render cannot be saved when downloads are off. |
 | Phones | Mobile browsers block automatic downloads, so a tap on the save bar is needed. |
 | Your rights | Use it only on files you are allowed to keep a copy of. |
@@ -102,7 +103,7 @@ There is no build step. Zip the contents of `extension/` to get the release file
 
 ```bash
 cd extension
-zip -r ../drive-downloader-chromium-2027.1.0.zip .
+zip -r ../drive-downloader-chromium-2027.2.0.zip .
 ```
 
 ## License
