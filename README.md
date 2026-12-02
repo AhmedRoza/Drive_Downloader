@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AhmedRoza/Drive_Downloader/releases/latest"><img alt="Release" src="https://img.shields.io/badge/release-2027.2.0-4a9a8e?style=for-the-badge"></a>
+  <a href="https://github.com/AhmedRoza/Drive_Downloader/releases/latest"><img alt="Release" src="https://img.shields.io/badge/release-2027.3.0-4a9a8e?style=for-the-badge"></a>
   <img alt="Chromium" src="https://img.shields.io/badge/Chromium-browsers-4c8bf5?style=for-the-badge&logo=googlechrome&logoColor=white">
   <img alt="Manifest V3" src="https://img.shields.io/badge/Manifest-V3-4c8bf5?style=for-the-badge">
   <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge"></a>
@@ -32,7 +32,7 @@ A browser extension that saves Google Drive files you can only view. It reads th
 | --- | --- |
 | Full-size pages | Requests every page at 3200 px, the largest size the Drive viewer serves, and keeps the page images lossless. |
 | Page count check | Shows the page count it detected and lets you type your own. The result is marked complete only when the pulled pages match. |
-| Look for higher quality | A panel button asks the viewer for page 1 at 3200, 3600, 4000, 4800, 6000 and 8000 px, then pulls the file again at the largest size it answers. If 3200 is the limit, it says so. |
+| Look for higher quality | A panel button asks the viewer for page 1 starting at 8000 px and stepping down (6000, 4800, 4000, 3600, 3200, then smaller) until the viewer answers with an image. If that size is above 3200 px it pulls the file again at it. If 3200 is the limit, it says so. |
 | Automatic re-pull | Pages that are missing or came back too small are fetched again, up to three rounds. |
 | One PDF | Builds a PDF from the page images. PNG data goes into the file unchanged, so the file stays sharp. |
 | Subjects | Saves into `Drive/<subject>/` in your downloads folder. Add a subject inline. |
@@ -54,16 +54,33 @@ A browser extension that saves Google Drive files you can only view. It reads th
 ## Screenshots
 
 <p align="center">
-  <img src="assets/screenshots/panel.png" alt="The Drive Downloader panel after pulling 24 of 24 pages" width="720">
+  <img src="assets/screenshots/panel-desktop.png" alt="The panel on desktop after pulling 24 of 24 pages, with the higher quality result" width="640">
 </p>
 
-The panel on a Drive PDF viewer after a full pull: file name, pages pulled, quality, the page count box with its detected value, and the green complete bar.
+The panel on a Drive PDF viewer after a full pull: file name, pages pulled, quality, the page count box, the green complete bar, the save and re-pull buttons, and the result of the higher quality button.
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="assets/screenshots/panel-phone.png" alt="The panel on a phone-sized screen" width="300"></td>
+    <td align="center"><img src="assets/screenshots/save-tray.png" alt="The tap-to-save bar on a phone-sized screen" width="420"></td>
+  </tr>
+  <tr>
+    <td align="center">Panel on a phone-sized screen</td>
+    <td align="center">Tap-to-save bar: save, open or dismiss</td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="assets/screenshots/library.png" alt="The library page with the link log" width="640">
+</p>
+
+The library page keeps the link log: every file you opened or saved, with its status and the last time.
 
 ## Install
 
 | Step | Do this |
 | --- | --- |
-| 1 | Download `drive-downloader-chromium-2027.2.0.zip` from the [latest release](https://github.com/AhmedRoza/Drive_Downloader/releases/latest) and extract it. |
+| 1 | Download `drive-downloader-chromium-2027.3.0.zip` from the [latest release](https://github.com/AhmedRoza/Drive_Downloader/releases/latest) and extract it. |
 | 2 | Open the extensions page of your browser, for example `chrome://extensions`. |
 | 3 | Turn on Developer mode. |
 | 4 | Choose **Load unpacked** and select the extracted folder. |
@@ -103,7 +120,7 @@ There is no build step. Zip the contents of `extension/` to get the release file
 
 ```bash
 cd extension
-zip -r ../drive-downloader-chromium-2027.2.0.zip .
+zip -r ../drive-downloader-chromium-2027.3.0.zip .
 ```
 
 ## License

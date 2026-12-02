@@ -173,24 +173,23 @@
     fetching = null; const L = layout();
     return { ok: true, got: L.count, total: T, missing: L.missing, failed: bad };
   }
-  // look for higher quality: ask the viewer for page 1 at growing widths, keep the biggest one it answers
+  // look for higher quality: ask the viewer for page 1 from the biggest width downward, stop at the first size it answers with an image
   async function probeHigher() {
     const t = template(); if (!t) return { ok: false, note: 'مفيش لينك صور للصفحات لسه' };
-    const ladder = [3200, 3600, 4000, 4800, 6000, 8000]; let best = 0, bestPx = 0; const tried = [];
+    const ladder = [8000, 6000, 4800, 4000, 3600, 3200, 2400, 1600]; let best = 0, bestPx = 0; const tried = [];
     for (const w of ladder) {
       try {
         const u = t.replace(/([?&])page=\d+/, '$1page=0').replace(/([?&])w=\d+/, '$1w=' + w).replace(/&webp=\w+/g, '');
         const r = await fetch(u, { credentials: 'include' }); tried.push(w + ':' + r.status);
-        if (!r.ok) break; const blob = await r.blob(); if (!/^image\//.test(blob.type)) break;
-        const bmp = await createImageBitmap(blob); const px = Math.max(bmp.width, bmp.height); bmp.close && bmp.close();
-        if (px <= bestPx) break; best = w; bestPx = px;
-      } catch (e) { break; }
+        if (!r.ok) continue; const blob = await r.blob(); if (!/^image\//.test(blob.type)) continue;
+        const bmp = await createImageBitmap(blob); bestPx = Math.max(bmp.width, bmp.height); bmp.close && bmp.close(); best = w; break;
+      } catch (e) { tried.push(w + ':err'); }
     }
     document.documentElement.dataset.dxprobe = tried.join(',');
-    if (!best) { probeNote = 'مقدرتش أجرب'; return { ok: false, note: probeNote }; }
+    if (!best) { probeNote = 'مقدرتش أجرب'; return { ok: false, note: probeNote, tried }; }
     if (best > 3200) { maxW = best; force = true; await fetchAll(); force = false; probeNote = 'اتسحب بأعلى جودة متاحة: ' + bestPx + ' بكسل'; }
-    else probeNote = 'أعلى جودة متاحة للملف ده هي ' + bestPx + ' بكسل، وده اللي بتسحبه الإضافة بالفعل';
-    return { ok: true, best, px: bestPx, note: probeNote };
+    else probeNote = 'أعلى جودة متاحة للملف ده هي ' + bestPx + ' بكسل' + (best === 3200 ? '، وده اللي بتسحبه الإضافة بالفعل' : '');
+    return { ok: true, best, px: bestPx, note: probeNote, tried };
   }
   async function scanWait() { while (busy) await new Promise((r) => setTimeout(r, 100)); await scan(); }
   async function autoScroll(onStep) {
@@ -259,7 +258,7 @@
     const mode = kind === 'video' ? (v && (v.combined || v.video || v.audio) ? 'stream' : 'none') : kind === 'binary' ? 'none' : got ? 'pixels' : tx ? 'text' : 'none';
     const preview = ['doc', 'sheet', 'slides', 'office'].includes(kind);
     const complete = kind === 'pdf' || kind === 'office' ? (want() > 0 && got >= want() && L.missing.length === 0 && (!expected || got === expected)) : kind === 'image' ? got > 0 : null;
-    return { id: link.id, kind, name: fileName(), total, expected, got, complete, mode, preview, video: mode === 'stream', missing: L.missing, maxW, fetching, canFetch: !!template() && !!want(), note: lastNote };
+    return { quality: probeNote, id: link.id, kind, name: fileName(), total, expected, got, complete, mode, preview, video: mode === 'stream', missing: L.missing, maxW, fetching, canFetch: !!template() && !!want(), note: lastNote };
   }
   async function build0(subject) {
     const s = status(); const nm = DX.safe(s.name);
@@ -300,7 +299,7 @@
     if (m.type === 'probeHigher') { probeHigher().then((r) => { const st = status(); st.probe = r; send(st); }); return true; }
     if (m.type === 'fetchAll') { fetchAll().then(() => send(status())); return true; }
     if (m.type === 'scrollAll') { autoScroll().then(() => send(status())); return true; }
-    if (m.type === 'refetch') { pages.clear(); seenSrc.clear(); total = 0; autoScroll().then(() => send(status())); return true; }
+    if (m.type === 'refetch') { probeNote = ''; maxW = 3200; pages.clear(); seenSrc.clear(); total = 0; autoScroll().then(() => send(status())); return true; }
     if (m.type === 'build') { build(m.subject).then(send, (e) => send({ ok: false, note: 'خطأ: ' + (e && e.message) })); return true; }
   });
   browser.runtime.sendMessage({ type: 'seen', id: link.id, name: fileName(), url: location.href.split('#')[0] });

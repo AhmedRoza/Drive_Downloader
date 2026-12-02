@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027.3.0
+
+- The higher quality button now probes from the top down: 8000, 6000, 4800, 4000, 3600, 3200, then smaller, and stops at the first size the viewer serves.
+- The result of the button stays visible in the panel instead of disappearing on the next refresh.
+- New screenshots: desktop panel, phone-sized panel, tap-to-save bar and the library.
+
 ## 2027.2.0
 
 - New panel button, "look for higher quality" (Arabic label shown in the panel). It probes 3200, 3600, 4000, 4800, 6000 and 8000 px on page 1, pulls the file again at the largest size the viewer returns, and shows the result.
