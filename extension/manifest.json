@@ -1,0 +1,67 @@
+{
+ "manifest_version": 3,
+ "name": "Drive",
+ "version": "2027.1.0",
+ "version_name": "2027.1.0",
+ "description": "تحميل ملفات وفولدرات Google Drive حتى لو التحميل مقفول",
+ "permissions": [
+  "downloads",
+  "storage",
+  "tabs",
+  "activeTab",
+  "scripting"
+ ],
+ "host_permissions": [
+  "https://drive.google.com/*",
+  "https://docs.google.com/*",
+  "https://*.googleusercontent.com/*",
+  "https://drive.usercontent.google.com/*"
+ ],
+ "action": {
+  "default_popup": "ui.html",
+  "default_title": "Drive",
+  "default_icon": {
+   "16": "icons/16.png",
+   "32": "icons/32.png",
+   "48": "icons/48.png",
+   "128": "icons/128.png"
+  }
+ },
+ "icons": {
+  "16": "icons/16.png",
+  "32": "icons/32.png",
+  "48": "icons/48.png",
+  "128": "icons/128.png"
+ },
+ "background": {
+  "service_worker": "background.js"
+ },
+ "web_accessible_resources": [
+  {
+   "resources": [
+    "ui.html"
+   ],
+   "matches": [
+    "https://drive.google.com/*",
+    "https://docs.google.com/*"
+   ]
+  }
+ ],
+ "content_scripts": [
+  {
+   "matches": [
+    "https://drive.google.com/file/*",
+    "https://drive.google.com/open*",
+    "https://docs.google.com/document/*",
+    "https://docs.google.com/presentation/*",
+    "https://docs.google.com/spreadsheets/*"
+   ],
+   "js": [
+    "lib.js",
+    "capture.js",
+    "overlay.js"
+   ],
+   "run_at": "document_idle"
+  }
+ ]
+}
